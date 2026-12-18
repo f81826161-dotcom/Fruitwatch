@@ -19,6 +19,19 @@ jobs:
           test -f app/build.gradle
           test -f settings.gradle
 
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          cat >> app/build.gradle <<'EOF'
+
+          // FruitWatch CI compatibility: compile Java and Kotlin to the same JVM target.
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
