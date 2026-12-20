@@ -1,4 +1,4 @@
--- FruitWatch SC v1.3
+-- FruitWatch SC v1.4
 -- In-game settings UI: mutation toggles + Discord webhook.
 -- Client-side announcement listener; actual system-message visibility depends on the game/chat implementation.
 
@@ -77,17 +77,28 @@ local function sendDiscord(mutation, message)
     end)
 end
 
+local function cleanMessage(messageText)
+    -- Roblox system announcements may contain RichText markup; strip it for readable alerts.
+    messageText = string.gsub(messageText, "<[^>]->", "")
+    messageText = string.gsub(messageText, "&lt;", "<")
+    messageText = string.gsub(messageText, "&gt;", ">")
+    messageText = string.gsub(messageText, "&quot;", '"')
+    messageText = string.gsub(messageText, "&amp;", "&")
+    return messageText
+end
+
 local function inspect(messageText)
     if not running or type(messageText) ~= "string" or messageText == "" then return end
-    local lower = string.lower(messageText)
+    local cleanText = cleanMessage(messageText)
+    local lower = string.lower(cleanText)
     for mutation, enabled in pairs(CONFIG) do
         if enabled and string.find(lower, string.lower(mutation), 1, true) then
-            local key = string.lower(messageText)
+            local key = string.lower(cleanText)
             if not seen[key] then
                 seen[key] = true
-                notify("FruitWatch | " .. mutation, messageText)
-                sendDiscord(mutation, messageText)
-                warn("[FruitWatch ALERT] " .. mutation .. " :: " .. messageText)
+                notify("FruitWatch | " .. mutation, cleanText)
+                sendDiscord(mutation, cleanText)
+                warn("[FruitWatch ALERT] " .. mutation .. " :: " .. cleanText)
             end
             return
         end
@@ -260,5 +271,5 @@ end
 for _, player in ipairs(Players:GetPlayers()) do hookPlayer(player) end
 Players.PlayerAdded:Connect(hookPlayer)
 
-notify("FruitWatch SC v1.3", "UI aktif. Atur mutasi dan webhook di panel.")
-print("[FruitWatch] v1.3 loaded; configure mutations and webhook in UI.")
+notify("FruitWatch SC v1.4", "UI aktif. Atur mutasi dan webhook di panel.")
+print("[FruitWatch] v1.4 loaded; configure mutations and webhook in UI.")
