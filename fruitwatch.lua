@@ -1,4 +1,4 @@
--- FruitWatch SC v1.5
+-- FruitWatch SC v1.6
 -- In-game settings UI: mutation toggles + Discord webhook.
 -- Client-side announcement listener; actual system-message visibility depends on the game/chat implementation.
 
@@ -18,7 +18,8 @@ local CONFIG = {
     Shiny = true
 }
 local WEBHOOK = ""
-local seen = {}
+local lastAlert = {}
+local DUPLICATE_COOLDOWN = 5
 local running = true
 local requestFn = (syn and syn.request) or (http and http.request) or http_request or request
 
@@ -93,11 +94,14 @@ local function inspect(messageText)
     local lower = string.lower(cleanText)
     for mutation, enabled in pairs(CONFIG) do
         if enabled and string.find(lower, string.lower(mutation), 1, true) then
-            local key = string.lower(cleanText)
-            if not seen[key] then
-                seen[key] = true
+            -- Suppress duplicate copies of the same system announcement briefly.
+            -- A later announcement can alert again after the cooldown.
+            local key = string.lower(mutation .. "|" .. cleanText)
+            local now = os.clock()
+            if not lastAlert[key] or (now - lastAlert[key]) >= DUPLICATE_COOLDOWN then
+                lastAlert[key] = now
                 notify("FruitWatch | " .. mutation, cleanText)
-                sendDiscord(mutation, cleanText)
+                sendDiscord(mutation, cleanText) -- send immediately; no batching/queue delay
                 warn("[FruitWatch ALERT] " .. mutation .. " :: " .. cleanText)
             end
             return
@@ -269,5 +273,5 @@ pcall(function()
     end)
 end)
 
-notify("FruitWatch SC v1.5", "UI aktif. Hanya pesan sistem yang dipantau.")
-print("[FruitWatch] v1.5 loaded; system messages only.")
+notify("FruitWatch SC v1.6", "Pantau notifikasi sistem saja; chat pemain diabaikan.")
+print("[FruitWatch] v1.6 loaded; system messages only, no inventory scanning.")
