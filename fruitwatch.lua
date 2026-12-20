@@ -1,4 +1,4 @@
--- FruitWatch SC v1.4
+-- FruitWatch SC v1.5
 -- In-game settings UI: mutation toggles + Discord webhook.
 -- Client-side announcement listener; actual system-message visibility depends on the game/chat implementation.
 
@@ -259,17 +259,15 @@ save.MouseButton1Click:Connect(function()
     notify("FruitWatch", WEBHOOK == "" and "Webhook dikosongkan." or "Webhook disimpan untuk sesi ini.")
 end)
 
--- Listener hookups.
+-- Listen only to system messages (TextSource == nil).
+-- Player/global chat is intentionally ignored to avoid false alerts from other players' pet trades.
 pcall(function()
     TextChatService.MessageReceived:Connect(function(message)
-        if message and message.Text then inspect(message.Text) end
+        if message and message.Text and message.TextSource == nil then
+            inspect(message.Text)
+        end
     end)
 end)
-local function hookPlayer(player)
-    player.Chatted:Connect(inspect)
-end
-for _, player in ipairs(Players:GetPlayers()) do hookPlayer(player) end
-Players.PlayerAdded:Connect(hookPlayer)
 
-notify("FruitWatch SC v1.4", "UI aktif. Atur mutasi dan webhook di panel.")
-print("[FruitWatch] v1.4 loaded; configure mutations and webhook in UI.")
+notify("FruitWatch SC v1.5", "UI aktif. Hanya pesan sistem yang dipantau.")
+print("[FruitWatch] v1.5 loaded; system messages only.")
