@@ -1,4 +1,4 @@
--- FruitWatch SC v1.2
+-- FruitWatch SC v1.3
 -- In-game settings UI: mutation toggles + Discord webhook.
 -- Client-side announcement listener; actual system-message visibility depends on the game/chat implementation.
 
@@ -14,7 +14,8 @@ local CONFIG = {
     Astral = true,
     ["Big 1000%"] = true,
     Glitch = true,
-    Nebula = true
+    Nebula = true,
+    Shiny = true
 }
 local WEBHOOK = ""
 local seen = {}
@@ -108,8 +109,8 @@ if not gui.Parent then gui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
 
 local main = Instance.new("Frame")
 main.Name = "Main"
-main.Size = UDim2.fromOffset(285, 350)
-main.Position = UDim2.new(0.5, -142, 0.5, -175)
+main.Size = UDim2.fromOffset(285, 405)
+main.Position = UDim2.new(0.5, -142, 0.5, -202)
 main.BackgroundColor3 = Color3.fromRGB(20, 23, 30)
 main.BorderSizePixel = 0
 main.Parent = gui
@@ -173,7 +174,7 @@ end)
 
 label(main, "PILIH MUTASI YANG MAU DIPANTAU", UDim2.new(1,-24,0,22), UDim2.fromOffset(14,52), 10, Color3.fromRGB(155,168,190))
 
-local mutationNames = {"Divine", "Astral", "Big 1000%", "Glitch", "Nebula"}
+local mutationNames = {"Divine", "Astral", "Big 1000%", "Glitch", "Nebula", "Shiny"}
 for i, mutation in ipairs(mutationNames) do
     local y = 78 + (i-1)*34
     local row = Instance.new("Frame")
@@ -204,10 +205,10 @@ for i, mutation in ipairs(mutationNames) do
     end)
 end
 
-label(main, "DISCORD WEBHOOK", UDim2.new(1,-24,0,18), UDim2.fromOffset(14,254), 10, Color3.fromRGB(155,168,190))
+label(main, "DISCORD WEBHOOK", UDim2.new(1,-24,0,18), UDim2.fromOffset(14,284), 10, Color3.fromRGB(155,168,190))
 local webhookBox = Instance.new("TextBox")
 webhookBox.Size = UDim2.new(1,-28,0,32)
-webhookBox.Position = UDim2.fromOffset(14,275)
+webhookBox.Position = UDim2.fromOffset(14,305)
 webhookBox.BackgroundColor3 = Color3.fromRGB(30,35,45)
 webhookBox.BorderSizePixel = 0
 webhookBox.PlaceholderText = "Tempel webhook Discord di sini"
@@ -223,10 +224,10 @@ local pad = Instance.new("UIPadding", webhookBox)
 pad.PaddingLeft = UDim.new(0,8)
 pad.PaddingRight = UDim.new(0,8)
 
-local status = label(main, "Status: LISTENER AKTIF", UDim2.new(1,-28,0,18), UDim2.fromOffset(14,313), 10, Color3.fromRGB(80,210,145))
+local status = label(main, "Status: LISTENER AKTIF", UDim2.new(1,-28,0,18), UDim2.fromOffset(14,343), 10, Color3.fromRGB(80,210,145))
 local save = Instance.new("TextButton")
 save.Size = UDim2.new(1,-28,0,30)
-save.Position = UDim2.fromOffset(14,333)
+save.Position = UDim2.fromOffset(14,365)
 save.BackgroundColor3 = Color3.fromRGB(65,105,190)
 save.BorderSizePixel = 0
 save.Text = "SIMPAN WEBHOOK"
@@ -259,5 +260,5 @@ end
 for _, player in ipairs(Players:GetPlayers()) do hookPlayer(player) end
 Players.PlayerAdded:Connect(hookPlayer)
 
-notify("FruitWatch SC v1.2", "UI aktif. Atur mutasi dan webhook di panel.")
-print("[FruitWatch] v1.2 loaded; configure mutations and webhook in UI.")
+notify("FruitWatch SC v1.3", "UI aktif. Atur mutasi dan webhook di panel.")
+print("[FruitWatch] v1.3 loaded; configure mutations and webhook in UI.")
