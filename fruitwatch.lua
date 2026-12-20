@@ -1,4 +1,4 @@
--- FruitWatch SC v1.6
+-- FruitWatch SC v1.7
 -- In-game settings UI: mutation toggles + Discord webhook.
 -- Client-side announcement listener; actual system-message visibility depends on the game/chat implementation.
 
@@ -92,16 +92,20 @@ local function inspect(messageText)
     if not running or type(messageText) ~= "string" or messageText == "" then return end
     local cleanText = cleanMessage(messageText)
     local lower = string.lower(cleanText)
+
+    -- Strict allowlist: only the world-spawn announcement format shown in
+    -- the user's screenshot. Ignore hatch, player, friend, pet and other chat text.
+    if not string.find(lower, "appeared in zone", 1, true) then return end
+    if not string.match(lower, "^%s*a%s+") then return end
+
     for mutation, enabled in pairs(CONFIG) do
         if enabled and string.find(lower, string.lower(mutation), 1, true) then
-            -- Suppress duplicate copies of the same system announcement briefly.
-            -- A later announcement can alert again after the cooldown.
             local key = string.lower(mutation .. "|" .. cleanText)
             local now = os.clock()
             if not lastAlert[key] or (now - lastAlert[key]) >= DUPLICATE_COOLDOWN then
                 lastAlert[key] = now
                 notify("FruitWatch | " .. mutation, cleanText)
-                sendDiscord(mutation, cleanText) -- send immediately; no batching/queue delay
+                sendDiscord(mutation, cleanText)
                 warn("[FruitWatch ALERT] " .. mutation .. " :: " .. cleanText)
             end
             return
@@ -273,5 +277,5 @@ pcall(function()
     end)
 end)
 
-notify("FruitWatch SC v1.6", "Pantau notifikasi sistem saja; chat pemain diabaikan.")
-print("[FruitWatch] v1.6 loaded; system messages only, no inventory scanning.")
+notify("FruitWatch SC v1.7", "Hanya alert appeared in Zone yang dipantau.")
+print("[FruitWatch] v1.7 loaded; strict world-spawn announcement filter.")
